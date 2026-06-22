@@ -9,18 +9,34 @@
         AI Resume Screener
     </h1>
     <p class="text-gray-600 text-lg mb-10 opacity-0 animate-fade-in-delay">
-        Upload your resume, apply to jobs, and get instant AI-powered feedback on how well you match.
+        {% if user.is_authenticated and user.role == 'employer' %}
+            Post jobs and find the best candidates using AI-powered resume screening.
+        {% elif user.is_authenticated and user.role == 'candidate' %}
+            Upload your resume, apply to jobs, and get instant AI-powered feedback on how well you match.
+        {% else %}
+            Upload your resume, apply to jobs, and get instant AI-powered feedback on how well you match.
+        {% endif %}
     </p>
 
     <div class="flex justify-center gap-4 mb-16">
-        <a href="{% url 'job-list' %}" class="bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 hover:scale-105 transition-all duration-200 shadow-md">
-            Browse Jobs
-        </a>
-        {% if user.is_authenticated %}
+        {% if user.is_authenticated and user.role == 'employer' %}
+            <a href="{% url 'post-job' %}" class="bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 hover:scale-105 transition-all duration-200 shadow-md">
+                + Post a Job
+            </a>
+            <a href="{% url 'job-list' %}" class="bg-gray-200 text-gray-800 px-6 py-3 rounded-md hover:bg-gray-300 hover:scale-105 transition-all duration-200">
+                View All Jobs
+            </a>
+        {% elif user.is_authenticated and user.role == 'candidate' %}
+            <a href="{% url 'job-list' %}" class="bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 hover:scale-105 transition-all duration-200 shadow-md">
+                Browse Jobs
+            </a>
             <a href="{% url 'resume-list' %}" class="bg-gray-200 text-gray-800 px-6 py-3 rounded-md hover:bg-gray-300 hover:scale-105 transition-all duration-200">
                 My Resumes
             </a>
         {% else %}
+            <a href="{% url 'job-list' %}" class="bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 hover:scale-105 transition-all duration-200 shadow-md">
+                Browse Jobs
+            </a>
             <a href="{% url 'register' %}" class="bg-gray-200 text-gray-800 px-6 py-3 rounded-md hover:bg-gray-300 hover:scale-105 transition-all duration-200">
                 Get Started
             </a>
@@ -29,34 +45,58 @@
 
     <div class="grid grid-cols-3 gap-4 text-left">
 
-        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-default">
-            <div class="text-3xl font-bold text-blue-600 mb-3">1</div>
-            <h3 class="font-semibold text-gray-800 mb-2">Create an account</h3>
-            <p class="text-gray-500 text-sm">Register as a candidate or employer. Candidates apply for jobs, employers post them.</p>
-            <a href="{% url 'register' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">Get started →</a>
-        </div>
+        {% if user.is_authenticated and user.role == 'employer' %}
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-default">
+                <div class="text-3xl font-bold text-blue-600 mb-3">1</div>
+                <h3 class="font-semibold text-gray-800 mb-2">Post a job</h3>
+                <p class="text-gray-500 text-sm">Create a job listing with title, description, and required qualifications.</p>
+                <a href="{% url 'post-job' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">Post now →</a>
+            </div>
 
-        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-default">
-            <div class="text-3xl font-bold text-blue-600 mb-3">2</div>
-            <h3 class="font-semibold text-gray-800 mb-2">Upload your resume</h3>
-            <p class="text-gray-500 text-sm">Browse available jobs and upload your PDF resume directly against the role you want.</p>
-            {% if user.is_authenticated %}
-                <a href="{% url 'job-list' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">Browse jobs →</a>
-            {% else %}
-                <a href="{% url 'login' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">Login to apply →</a>
-            {% endif %}
-        </div>
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-default">
+                <div class="text-3xl font-bold text-blue-600 mb-3">2</div>
+                <h3 class="font-semibold text-gray-800 mb-2">Candidates apply</h3>
+                <p class="text-gray-500 text-sm">Candidates browse your job and upload their PDF resumes directly against it.</p>
+                <a href="{% url 'resume-list' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">View resumes →</a>
+            </div>
 
-        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-default">
-            <div class="text-3xl font-bold text-blue-600 mb-3">3</div>
-            <h3 class="font-semibold text-gray-800 mb-2">Get your match score</h3>
-            <p class="text-gray-500 text-sm">Our AI instantly analyzes your resume against the job description and gives you a score with specific feedback.</p>
-            {% if user.is_authenticated %}
-                <a href="{% url 'resume-list' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">View my resumes →</a>
-            {% else %}
-                <a href="{% url 'register' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">Try it free →</a>
-            {% endif %}
-        </div>
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-default">
+                <div class="text-3xl font-bold text-blue-600 mb-3">3</div>
+                <h3 class="font-semibold text-gray-800 mb-2">AI screens resumes</h3>
+                <p class="text-gray-500 text-sm">Run AI screening on any resume to instantly get a match score and detailed feedback.</p>
+                <a href="{% url 'resume-list' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">Screen resumes →</a>
+            </div>
+
+        {% else %}
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-default">
+                <div class="text-3xl font-bold text-blue-600 mb-3">1</div>
+                <h3 class="font-semibold text-gray-800 mb-2">Create an account</h3>
+                <p class="text-gray-500 text-sm">Register as a candidate or employer. Candidates apply for jobs, employers post them.</p>
+                <a href="{% url 'register' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">Get started →</a>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-default">
+                <div class="text-3xl font-bold text-blue-600 mb-3">2</div>
+                <h3 class="font-semibold text-gray-800 mb-2">Upload your resume</h3>
+                <p class="text-gray-500 text-sm">Browse available jobs and upload your PDF resume directly against the role you want.</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'job-list' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">Browse jobs →</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">Login to apply →</a>
+                {% endif %}
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-default">
+                <div class="text-3xl font-bold text-blue-600 mb-3">3</div>
+                <h3 class="font-semibold text-gray-800 mb-2">Get your match score</h3>
+                <p class="text-gray-500 text-sm">Our AI instantly analyzes your resume against the job description and gives you a score with specific feedback.</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'resume-list' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">View my resumes →</a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="inline-block mt-4 text-blue-600 text-sm hover:underline">Try it free →</a>
+                {% endif %}
+            </div>
+        {% endif %}
 
     </div>
 

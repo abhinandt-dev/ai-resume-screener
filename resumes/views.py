@@ -2,10 +2,15 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from .models import Resume
 from .forms import ResumeForm
+
 @login_required
 def resume_list(request):
-    resumes = Resume.objects.all().order_by('-uploaded_at')
-    return render(request, 'resumes/resume_list.html', {'resumes': resumes})
+    if request.user.role == 'candidate':
+        resumes = Resume.objects.filter(candidate=request.user).order_by('-uploaded_at')
+        return render(request, 'resumes/resume_list.html', {'resumes': resumes})
+    else:
+        # employer sees nothing here — they use the jobs view
+        return redirect('job-list')
 
 @login_required
 def upload_resume(request):
