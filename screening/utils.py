@@ -1,5 +1,5 @@
 import fitz
-from google import genai
+from groq import Groq
 from django.conf import settings
 
 def extract_text_from_pdf(pdf_path):
@@ -10,7 +10,7 @@ def extract_text_from_pdf(pdf_path):
     return text
 
 def screen_resume(resume_text, job_title, job_description):
-    client = genai.Client(api_key=settings.GEMINI_API_KEY)
+    client = Groq(api_key=settings.GROQ_API_KEY)
 
     prompt = f"""
 You are an expert HR assistant and resume screener.
@@ -31,8 +31,11 @@ SCORE: <a number between 0 and 100>
 FEEDBACK: <2 to 4 sentences explaining the score>
 """
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt
+    response = client.chat.completions.create(
+        model="llama-3.1-8b-instant",
+        messages=[
+            {"role": "user", "content": prompt}
+        ]
     )
-    return response.text
+
+    return response.choices[0].message.content

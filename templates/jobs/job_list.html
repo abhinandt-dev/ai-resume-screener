@@ -18,7 +18,9 @@
         <div class="space-y-4">
         {% for job in jobs %}
             <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                <h2 class="text-xl font-semibold text-blue-600">{{ job.title }}</h2>
+                <a href="{% url 'job-detail' job.id %}">
+                    <h2 class="text-xl font-semibold text-blue-600 hover:underline">{{ job.title }}</h2>
+                </a>
                 <p class="text-gray-600 mt-1">
                     <span class="font-medium">Company:</span> {{ job.company }}
                 </p>
